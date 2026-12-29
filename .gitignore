@@ -10,6 +10,9 @@
 
 # production
 /build
+/dist
+/dist-ssr
+/.gstack
 
 # misc
 .DS_Store
