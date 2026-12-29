@@ -1,9 +1,11 @@
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import NotFound from './pages/NotFound';
+import { getSeoForPath } from './seo/routeSeo';
+import Seo from './components/Seo';
 
 import './styles/globals.css';
 
@@ -15,11 +17,18 @@ const About = lazy(() => import('./pages/About'));
 const GalleryPage = lazy(() => import('./pages/GalleryPage'));
 const Contact = lazy(() => import('./pages/Contact'));
 
+const RouteSeo = () => {
+  const { pathname } = useLocation();
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  return <Seo seo={getSeoForPath(normalized)} />;
+};
+
 const App = () => {
   return (
     <div>
       <Navbar />
       <ScrollToTop />
+      <RouteSeo />
       <main>
         <Suspense fallback={null}>
           <Routes>

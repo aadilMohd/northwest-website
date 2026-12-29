@@ -2,12 +2,12 @@
  * Post-build prerender step.
  *
  * Takes the Vite client bundle and, for every route, renders the app to HTML
- * on the server and writes a real HTML file for that route.
+ * on the server and writes a real HTML file with that route's <head> (title,
+ * description, canonical, Open Graph, JSON-LD) already filled in.
  *
- * Result: visitors and crawlers that never execute JavaScript receive the
- * finished page instead of an empty <div id="root">, and the client then
- * hydrates that markup instead of rebuilding it — so there is no flash on load
- * and the first paint already contains the page's real content.
+ * Result: crawlers and answer engines that never execute JavaScript — GPTBot,
+ * ClaudeBot, PerplexityBot, many RSS/link unfurlers — receive the finished
+ * page instead of an empty <div id="root">.
  *
  * Runs as the last step of `npm run build`.
  */
@@ -29,28 +29,91 @@ if (!existsSync(join(ssrDist, 'entry-server.js'))) {
 const asUrl = (p) => pathToFileURL(p).href;
 
 const { render } = await import(asUrl(join(ssrDist, 'entry-server.js')));
-
-// Mirrors the <Routes> declared in src/App.jsx.
-const ROUTES = [
-  '/',
-  '/suits-and-tailoring-madurai',
-  '/uniforms-in-tamilnadu',
-  '/about-us',
-  '/gallery',
-  '/contact-us',
-];
+const { ROUTES, canonicalUrl } = await import(asUrl(join(root, 'src', 'seo', 'pages.js')));
+const { SITE } = await import(asUrl(join(root, 'src', 'seo', 'site.js')));
+const { getSeoForPath } = await import(asUrl(join(root, 'src', 'seo', 'routeSeo.js')));
 
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
-const rootDiv = '<div id="root"></div>';
-if (!template.includes(rootDiv)) {
-  throw new Error(`Could not find ${rootDiv} in dist/index.html`);
-}
+
+const escapeAttr = (value) =>
+  String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+/** JSON-LD is embedded in HTML, so a literal "</script>" must never survive. */
+const serialiseJsonLd = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
+
+/**
+ * Strip every meta/title/canonical the template carried, keeping only the
+ * structural tags Vite and the browser need (charset, viewport, theme colour).
+ */
+const stripHeadTags = (html) =>
+  html
+    .replace(/<title>[\s\S]*?<\/title>\s*/i, '')
+    .replace(/<meta[^>]*>\s*/gi, (match) =>
+      /charset|viewport|theme-color|format-detection/i.test(match) ? match : ''
+    )
+    .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '');
+
+const buildHead = (seo) => {
+  const tags = [`<title>${escapeAttr(seo.title)}</title>`];
+
+  tags.push(`<meta name="description" content="${escapeAttr(seo.description)}" />`);
+  if (seo.noindex) tags.push('<meta name="robots" content="noindex, nofollow" />');
+  if (seo.canonical) tags.push(`<link rel="canonical" href="${escapeAttr(seo.canonical)}" />`);
+
+  const og = [
+    ['og:type', 'website'],
+    ['og:site_name', SITE.name],
+    ['og:locale', 'en_IN'],
+    ['og:title', seo.ogTitle],
+    ['og:description', seo.description],
+    ['og:url', seo.canonical],
+    ['og:image', seo.image],
+    ['og:image:alt', seo.ogTitle],
+  ];
+  og.forEach(([property, content]) => {
+    if (content) tags.push(`<meta property="${property}" content="${escapeAttr(content)}" />`);
+  });
+
+  const twitter = [
+    ['twitter:card', 'summary_large_image'],
+    ['twitter:title', seo.ogTitle],
+    ['twitter:description', seo.description],
+    ['twitter:image', seo.image],
+  ];
+  twitter.forEach(([name, content]) => {
+    if (content) tags.push(`<meta name="${name}" content="${escapeAttr(content)}" />`);
+  });
+
+  seo.jsonLd.forEach((data) => {
+    // `data-seo-jsonld` lets <Seo />'s effect recognise and replace these during
+    // client-side navigation instead of appending a duplicate copy.
+    tags.push(
+      `<script type="application/ld+json" data-seo-jsonld="1">${serialiseJsonLd(data)}</script>`
+    );
+  });
+
+  return tags.join('\n    ');
+};
 
 const renderRoute = async (path) => {
-  let appHtml = (await render(path)).trim();
+  const seo = getSeoForPath(path);
+
+  let appHtml = (await render(path === '/' ? '/' : path)).trim();
   // The Fizz renderer has no document shell, but be defensive about it anyway.
   appHtml = appHtml.replace(/^\s*<!DOCTYPE[^>]*>\s*/i, '');
-  return template.replace(rootDiv, `<div id="root">${appHtml}</div>`);
+
+  let html = stripHeadTags(template);
+  html = html.replace('</head>', `  ${buildHead(seo)}\n  </head>`);
+
+  const rootDiv = '<div id="root"></div>';
+  if (!html.includes(rootDiv)) {
+    throw new Error(`Could not find ${rootDiv} in dist/index.html`);
+  }
+  return html.replace(rootDiv, `<div id="root">${appHtml}</div>`);
 };
 
 const writeRoute = async (path) => {
@@ -78,10 +141,36 @@ for (const route of ROUTES) {
 writeFileSync(join(dist, '404.html'), await renderRoute('/404'), 'utf8');
 console.log('  ✓ 404.html');
 
+// Sitemap generated from the same route table the prerender uses.
+const today = new Date().toISOString().slice(0, 10);
+const urls = [
+  { loc: canonicalUrl('/'), priority: '1.0', changefreq: 'weekly' },
+  ...ROUTES.filter((r) => r !== '/').map((r) => ({
+    loc: canonicalUrl(r),
+    priority: '0.8',
+    changefreq: 'monthly',
+  })),
+];
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls
+  .map(
+    (u) => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`
+  )
+  .join('\n')}
+</urlset>
+`;
+writeFileSync(join(dist, 'sitemap.xml'), sitemap, 'utf8');
+
 rmSync(ssrDist, { recursive: true, force: true });
 
 const thinPages = results.filter((r) => r.path !== '/' && r.text < 500);
-console.log(`\nWrote ${ROUTES.length} prerendered pages + 404.html to dist/`);
+console.log(`\nWrote ${ROUTES.length} prerendered pages + 404.html + sitemap.xml to dist/`);
 if (thinPages.length) {
   console.log(
     `⚠ Thin pages (<500 chars of text): ${thinPages.map((p) => p.path).join(', ')}`

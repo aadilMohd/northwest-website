@@ -17,7 +17,36 @@
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap"
     />
 
+    <!--
+      Defaults for the home route. `scripts/prerender.mjs` rewrites these tags and
+      appends JSON-LD per route after the build, so every URL serves real
+      metadata in static HTML to crawlers and answer engines that do not run
+      JavaScript. <Seo /> keeps them in sync during client-side navigation.
+      Values are mirrored from src/seo/pages.js — that file is the source of truth.
+    -->
     <title>North West | Suits, Tailoring &amp; Uniforms in Madurai</title>
+    <meta
+      name="description"
+      content="North West is Madurai's leading destination for bespoke suits, custom tailoring and high-quality corporate and school uniforms. Authorised dealers for Raymond and Grasim since 1993."
+    />
+    <link rel="canonical" href="https://northwestmadurai.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="North West" />
+    <meta property="og:title" content="North West | Suits, Tailoring &amp; Uniforms in Madurai" />
+    <meta
+      property="og:description"
+      content="Bespoke suits, expert tailoring and corporate, school &amp; industrial uniforms in Madurai. Authorised Raymond and Grasim dealers since 1993."
+    />
+    <meta property="og:url" content="https://northwestmadurai.com/" />
+    <meta property="og:image" content="https://northwestmadurai.com/og-image.png" />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="North West | Suits, Tailoring &amp; Uniforms in Madurai" />
+    <meta
+      name="twitter:description"
+      content="Bespoke suits, expert tailoring and corporate, school &amp; industrial uniforms in Madurai."
+    />
+    <meta name="twitter:image" content="https://northwestmadurai.com/og-image.png" />
   </head>
   <body>
     <noscript>
