@@ -1,70 +1,91 @@
-# Getting Started with Create React App
+# North West — northwestmadurai.com
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Marketing site for **North West**, a textile and uniform specialist in Madurai,
+Tamil Nadu (bespoke suits, custom tailoring, corporate/school/industrial uniforms).
 
-## Available Scripts
+Built with **Vite + React 19 + React Router 7 + Tailwind v4**, with a
+prerender step so every route ships as real static HTML for crawlers and answer
+engines.
 
-In the project directory, you can run:
+## Commands
 
-### `npm start`
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server |
+| `npm run build` | Client build → SSR build → prerender every route into `dist/` |
+| `npm run verify` | Static SEO/AEO checks over `dist/` (fails the build on regressions) |
+| `npm run preview` | Serve the built `dist/` on port 4173 |
+| `npm run images` | Convert `src/images` PNG/JPG → WebP and rewrite imports (idempotent) |
+| `npm run og` | Regenerate `public/og-image.png` |
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Architecture
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```
+index.html                 Vite entry + default <head> (prerender rewrites it per route)
+src/seo/
+  site.js                  Single source of truth: NAP, geo, hours, socials
+  pages.js                 Per-route title / description / canonical / OG
+  content.js               FAQ copy shared by the visible page AND FAQPage schema
+  jsonld.js                schema.org builders
+  routeSeo.js              metadata + JSON-LD graph for a given path
+src/components/Seo.jsx     keeps <head> in sync during client-side navigation
+src/entry-server.jsx       server render entry (streaming, supports lazy routes)
+scripts/prerender.mjs      writes dist/<route>/index.html + 404.html + sitemap.xml
+scripts/verify-seo.mjs     the SEO test suite
+```
 
-### `npm test`
+`src/seo/*` is the single source of truth. Both the prerender step and the
+client read it, so static HTML and SPA navigation can never disagree.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Why prerendering?
 
-### `npm run build`
+The app used to render all metadata client-side with `react-helmet`. Crawlers
+that do not execute JavaScript — GPTBot, ClaudeBot, PerplexityBot, link
+unfurlers — saw an empty `<div id="root">` and the default
+`<title>Northwest</title>`. `scripts/prerender.mjs` now renders each route on
+the server and writes the finished `<head>` (title, description, canonical,
+Open Graph, Twitter card, JSON-LD) into static HTML, which the client then
+hydrates.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## SEO / AEO checklist
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- [x] Static `<head>` per route (title, description, canonical, OG, Twitter)
+- [x] `LocalBusiness` + `Organization` + `WebSite` JSON-LD on every page
+- [x] `BreadcrumbList`, `FAQPage`, `Service` schema on the relevant pages
+- [x] Visible FAQ sections backing the `FAQPage` schema (never schema-only)
+- [x] `sitemap.xml` generated from the route table; referenced in `robots.txt`
+- [x] `llms.txt` summarising the business for answer engines
+- [x] One `<h1>` per page, descriptive `alt`, `width`/`height` on every image
+- [x] Internal links from nav, footer and category cards to the service pages
+- [x] 404 page served as a real HTTP 404 document (`dist/404.html`, noindex)
+- [x] Images optimised (42 MB → 2.3 MB), route-level code splitting, web-vitals
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Deployment notes
 
-### `npm run eject`
+- The host must serve `dist/<route>/index.html` for `/<route>` (standard for
+  Netlify, Vercel, Cloudflare Pages, nginx `try_files ... $uri $uri/index.html`).
+  If your host **redirects** to a trailing slash, update `canonicalUrl()` in
+  `src/seo/pages.js` so canonical + sitemap match the final URL.
+- `dist/404.html` is a real 404 document for hosts that support it; confirm your
+  host returns HTTP **404** (not 200) for unknown paths, otherwise unknown URLs
+  become soft-duplicates of the homepage.
+- `npm run preview` is a convenience only: Vite's SPA fallback serves the root
+  `index.html` for slash-less URLs. Use `npm run verify` as the authoritative
+  check on the built output.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Still to do (needs the business, not the code)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+1. **Confirm the NAP** — street, phone `+91 452 4524259` and email
+   `mdthahir@ymail.com` live in `src/seo/site.js` only. Update that one file if
+   any of it is wrong; it flows to meta, schema, footer and contact page.
+2. **Replace placeholder testimonials** in
+   `src/components/TestimonialsSection.jsx` with real reviews — then enable
+   `Review`/`AggregateRating` schema (deliberately not enabled yet: publishing
+   reviews you do not have is a Google spam violation).
+3. **Replace "Client 3/4/5/6"** in `src/components/ClientsSection.jsx` with the
+   real client names.
+4. **Google Search Console + Bing Webmaster Tools**: verify the domain and
+   submit `https://northwestmadurai.com/sitemap.xml`.
+5. **Google Business Profile** with exactly the address in `src/seo/site.js`.
+6. **GA4**: set `window.__GA_MEASUREMENT_ID__` before `reportWebVitals()` in
+   `src/main.jsx` to start receiving `web_vital` events.
