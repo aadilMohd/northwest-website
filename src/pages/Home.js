@@ -34,6 +34,7 @@ const Home = () => {
       <AboutSection /> {/* This component has id="about" internally */}
       <TestimonialsSection /> {/* This component has id="testimonials" internally */}
       <ContactSection /> {/* This component has id="contact" internally */}
+      <FaqSection faqs={HOME_FAQ} />
     </>
   );
 };
