@@ -1,70 +1,58 @@
-# Getting Started with Create React App
+# North West — northwestmadurai.com
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Marketing site for **North West**, a textile and uniform specialist in Madurai,
+Tamil Nadu (bespoke suits, custom tailoring, corporate/school/industrial uniforms).
 
-## Available Scripts
+Built with **Vite + React 19 + React Router 7 + Tailwind v4**, with a
+prerender step so every route ships as real static HTML instead of an empty
+`<div id="root">`.
 
-In the project directory, you can run:
+## Commands
 
-### `npm start`
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server |
+| `npm run build` | Client build → SSR build → prerender every route into `dist/` |
+| `npm run preview` | Serve the built `dist/` on port 4173 |
+| `npm run images` | Convert `src/images` PNG/JPG → WebP and rewrite imports (idempotent) |
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Architecture
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```
+index.html                 Vite entry
+src/seo/
+  site.js                  Single source of truth: NAP, geo, hours, socials
+  content.js               FAQ copy shared by the visible FAQ sections
+src/entry-server.jsx       server render entry (streaming, supports lazy routes)
+scripts/prerender.mjs      writes dist/<route>/index.html + 404.html
+```
 
-### `npm test`
+Route-level `React.lazy()` means a visitor only downloads the page they open,
+and `renderToPipeableStream` with `onAllReady` makes sure each prerendered page
+still contains its full content rather than an empty Suspense fallback.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Why prerendering?
 
-### `npm run build`
+The previous Create React App build rendered everything client-side, so any
+reader that does not execute JavaScript saw an empty `<div id="root">`.
+`scripts/prerender.mjs` now renders each route on the server and writes the
+finished HTML into `dist/`, which the client then hydrates.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Content checklist
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- [x] One `<h1>` per page, descriptive `alt`, `width`/`height` on every image
+- [x] Visible FAQ sections on Home, Suits and Uniforms
+- [x] Internal links from nav, footer and category cards to the service pages
+- [x] Footer contact block filled in; no contradictory NAP
+- [x] Real 404 route (`src/pages/NotFound.jsx`)
+- [x] Images optimised (42 MB → 2.3 MB), route-level code splitting
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Still to do (needs the business, not the code)
 
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+1. **Confirm the NAP** — street, phone `+91 452 4524259` and email
+   `mdthahir@ymail.com` live in `src/seo/site.js` only. Update that one file if
+   any of it is wrong; it flows to the footer and contact page.
+2. **Replace placeholder testimonials** in
+   `src/components/TestimonialsSection.jsx` with real reviews.
+3. **Replace "Client 3/4/5/6"** in `src/components/ClientsSection.jsx` with the
+   real client names.
