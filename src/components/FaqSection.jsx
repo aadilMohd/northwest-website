@@ -3,9 +3,9 @@ import React from 'react';
 /**
  * Renders a list of question/answer pairs.
  *
- * The copy lives in `src/seo/content.js` so the same answers can be reused
- * anywhere else on the site without drifting out of sync with what the visitor
- * reads here.
+ * The same data feeds the FAQPage JSON-LD in `src/seo/routeSeo.js`, so the
+ * schema and what a visitor can read can never drift apart — a requirement for
+ * search engines, and the reason answer engines can quote these answers.
  */
 const FaqSection = ({ id = 'faq', eyebrow = 'GOOD TO KNOW', title = 'Frequently Asked Questions', faqs }) => {
   if (!faqs?.length) return null;
