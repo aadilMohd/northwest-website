@@ -8,7 +8,7 @@ export const SUIT_FAQ = [
   {
     question: 'Which is the best tailoring shop in Madurai for suits?',
     answer:
-      'North West, on North Chitrai Street in Madurai Main, has been tailoring suits for over 30 years. Our master tailors handle bespoke suits, wedding suits, blazers and formal wear using authorised Raymond and Grasim fabrics, with a fitting and alteration included on every order.',
+      'North West, on North Chitrai Street in Madurai Main, has been tailoring suits for over 35 years. Our master tailors handle bespoke suits, wedding suits, blazers and formal wear using authorised Raymond and Grasim fabrics, with a fitting and alteration included on every order.',
   },
   {
     question: 'How long does a bespoke suit take to make?',
@@ -36,7 +36,7 @@ export const UNIFORM_FAQ = [
   {
     question: 'Who is a reliable uniform manufacturer in Tamil Nadu?',
     answer:
-      'North West has manufactured uniforms in Madurai for over 30 years and supplies corporate, school, hospital and industrial clients across Tamil Nadu. We handle design, fabric sourcing, stitching and bulk delivery under one roof.',
+      'North West has manufactured uniforms in Madurai for over 35 years and supplies corporate, school, hospital and industrial clients across Tamil Nadu. We handle design, fabric sourcing, stitching and bulk delivery under one roof.',
   },
   {
     question: 'What is the minimum order quantity for uniforms?',

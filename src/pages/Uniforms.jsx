@@ -30,9 +30,9 @@ const Uniforms = () => {
         <section className="py-16">
           <div className="container mx-auto px-6">
             <div className="text-center mb-12">
-              <h1 className="text-4xl md:text-5xl font-bold font-serif text-gray-900">Leading Uniform Suppliers in Tamil Nadu</h1>
+              <h1 className="text-4xl md:text-5xl font-bold font-serif text-gray-900">Leading Uniform Suppliers in Madurai &amp; Tamil Nadu</h1>
               <p className="text-gray-600 mt-4 max-w-3xl mx-auto">
-                For over 30 years, North West has been the trusted partner for institutions and
+                For over 35 years, North West has been the trusted partner for institutions and
                 businesses seeking durable, stylish and comfortable uniforms. We handle bulk orders
                 with precision and care — from a single team to a statewide rollout.
               </p>

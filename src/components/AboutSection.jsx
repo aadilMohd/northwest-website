@@ -44,7 +44,7 @@ const AboutSection = () => {
                 challenges of both retail textile needs and the uniform requirements of various industries.
               </p>
               <p className="about-text">
-                The company's journey began over 30 years ago as a small family business with a focus on perfection, founded by Akbar Omar. The company has dedicated significant time and effort to perfecting garment cuts and developing artful, durable, and well-crafted textiles.
+                The company's journey began over 35 years ago as a small family business with a focus on perfection, founded by Akbar Omar. The company has dedicated significant time and effort to perfecting garment cuts and developing artful, durable, and well-crafted textiles.
               </p>
               <p className="about-text">
                 Today, under the leadership of current managing director Mohammed Thahir Akbar, Northwest continues to serve individual customers and large institutional clients with unwavering dedication to quality and customer satisfaction.
