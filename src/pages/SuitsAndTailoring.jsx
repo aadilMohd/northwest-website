@@ -41,7 +41,7 @@ const SuitsAndTailoring = () => {
               <h1 className="text-4xl md:text-5xl font-bold font-serif text-gray-900">Expert Tailoring &amp; Bespoke Suits in Madurai</h1>
               <p className="text-gray-600 mt-4 max-w-3xl mx-auto">
                 At North West we believe a suit is more than clothing — it is a statement of personal
-                style and confidence. Our master tailors combine three decades of craftsmanship with
+                style and confidence. Our master tailors combine over three decades of craftsmanship with
                 the finest Raymond and Grasim fabrics to create suits that are uniquely yours.
               </p>
             </div>

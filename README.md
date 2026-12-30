@@ -32,6 +32,7 @@ src/components/Seo.jsx     keeps <head> in sync during client-side navigation
 src/entry-server.jsx       server render entry (streaming, supports lazy routes)
 scripts/prerender.mjs      writes dist/<route>/index.html + 404.html + sitemap.xml
 scripts/verify-seo.mjs     the SEO test suite
+vercel.json                Vercel routing: Vite preset, slashless URLs, www → apex
 ```
 
 `src/seo/*` is the single source of truth. Both the prerender step and the
@@ -58,26 +59,45 @@ hydrates.
 - [x] One `<h1>` per page, descriptive `alt`, `width`/`height` on every image
 - [x] Internal links from nav, footer and category cards to the service pages
 - [x] 404 page served as a real HTTP 404 document (`dist/404.html`, noindex)
+- [x] Vercel routing pinned: Vite preset + real 404s, slashless URLs, `www` → apex 308
+- [x] Confirmed NAP, hours (10:30–21:00 daily) + founding year (1990); no placeholder `sameAs` or fake `SearchAction`
 - [x] Images optimised (42 MB → 2.3 MB), route-level code splitting, web-vitals
 
-### Deployment notes
+### Deployment notes (Vercel)
 
-- The host must serve `dist/<route>/index.html` for `/<route>` (standard for
-  Netlify, Vercel, Cloudflare Pages, nginx `try_files ... $uri $uri/index.html`).
-  If your host **redirects** to a trailing slash, update `canonicalUrl()` in
-  `src/seo/pages.js` so canonical + sitemap match the final URL.
-- `dist/404.html` is a real 404 document for hosts that support it; confirm your
-  host returns HTTP **404** (not 200) for unknown paths, otherwise unknown URLs
-  become soft-duplicates of the homepage.
+- Routing is versioned in `vercel.json`:
+  - `"framework": "vite"` overrides Vercel's old Create React App preset, which
+    rewrote **every** unknown path to `index.html` with HTTP 200. With the Vite
+    preset, `dist/404.html` is served with a real **404** status.
+  - `"buildCommand": "npm run build"` and `"outputDirectory": "dist"` keep the
+    full client + SSR + prerender build explicit.
+  - `"trailingSlash": false` redirects `/route/` → `/route` (308), matching the
+    canonical URLs and sitemap.
+  - `www.northwestmadurai.com/*` → `https://northwestmadurai.com/*` (308).
+- **Dashboard step:** in Vercel → Project → Settings → Domains, make
+  `northwestmadurai.com` the primary domain (set `www` to redirect to it). If
+  the dashboard still redirects apex → `www`, the platform redirect and the
+  `vercel.json` redirect can fight each other.
+- After deploying, confirm:
+  - `curl -I https://northwestmadurai.com/` → `200`
+  - `curl -I https://www.northwestmadurai.com/` → `308` → `https://northwestmadurai.com/`
+  - `curl -I https://northwestmadurai.com/this-does-not-exist` → **404** (body is the North West 404 page)
+  - `curl -I https://northwestmadurai.com/suits-and-tailoring-madurai/` → `308` → `/suits-and-tailoring-madurai`
+- Other hosts must serve `dist/<route>/index.html` for `/<route>` without a
+  trailing-slash redirect; if a host forces a trailing slash, update
+  `canonicalUrl()` in `src/seo/pages.js`.
 - `npm run preview` is a convenience only: Vite's SPA fallback serves the root
-  `index.html` for slash-less URLs. Use `npm run verify` as the authoritative
-  check on the built output.
+  `index.html` for slash-less URLs and 200s for unknown paths. Use `npm run verify`
+  as the authoritative check on the built output.
 
 ### Still to do (needs the business, not the code)
 
-1. **Confirm the NAP** — street, phone `+91 452 4524259` and email
-   `mdthahir@ymail.com` live in `src/seo/site.js` only. Update that one file if
-   any of it is wrong; it flows to meta, schema, footer and contact page.
+1. **Correct old directory citations** — NAP, hours and founding year are
+   confirmed and live only in `src/seo/site.js` (phone `+91 452 4524259`, email
+   `mdthahir@ymail.com`, open 10:30–21:00 daily, founded 1990). Justdial,
+   IndiaMART, AskLaila, Yellow Pages and Infoisinfo still show "Northwest
+   Select", `0452 2624259` and "Uniforms: No" — claim and correct them to match
+   this NAP.
 2. **Replace placeholder testimonials** in
    `src/components/TestimonialsSection.jsx` with real reviews — then enable
    `Review`/`AggregateRating` schema (deliberately not enabled yet: publishing
@@ -86,6 +106,11 @@ hydrates.
    real client names.
 4. **Google Search Console + Bing Webmaster Tools**: verify the domain and
    submit `https://northwestmadurai.com/sitemap.xml`.
-5. **Google Business Profile** with exactly the address in `src/seo/site.js`.
+5. **Google Business Profile** — claim the existing listing at 36/28 North
+   Chitrai St (it appears on Maps as "Grasim", 3.7★, old phone
+   `+91 452 2624259`), rename it to **North West**, fix the phone and set the
+   confirmed hours (10:30–21:00 daily), then collect reviews. Add real
+   Facebook/Instagram/Justdial profile URLs to
+   `SITE.sameAs` in `src/seo/site.js` once they exist (deliberately empty now).
 6. **GA4**: set `window.__GA_MEASUREMENT_ID__` before `reportWebVitals()` in
    `src/main.jsx` to start receiving `web_vital` events.

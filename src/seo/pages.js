@@ -11,7 +11,7 @@ export const PAGES = {
   '/': {
     title: 'Suits, Uniforms & Tailoring in Madurai | North West, Madurai',
     description:
-      'North West is Madurai’s leading destination for bespoke suits, custom tailoring and high-quality corporate and school uniforms. Authorised dealers for Raymond and Grasim since 1993.',
+      'North West is Madurai’s leading destination for bespoke suits, custom tailoring and high-quality corporate and school uniforms. Authorised dealers for Raymond and Grasim since 1990.',
     ogTitle: 'Bespoke Suits, Tailoring & Uniforms in Madurai',
     keywords:
       'suits madurai, tailoring madurai, uniform manufacturer tamil nadu, raymond dealer madurai',
@@ -26,20 +26,20 @@ export const PAGES = {
   },
 
   '/uniforms-in-tamilnadu': {
-    title: 'Uniform Manufacturer & Supplier in Tamil Nadu | North West',
+    title: 'Uniform Manufacturer in Madurai, Tamil Nadu | North West',
     description:
-      'Leading uniform manufacturer in Tamil Nadu for 30+ years: corporate, school, hospital and industrial uniforms in bulk, with custom designs and reliable delivery.',
-    ogTitle: 'Uniform Manufacturer & Supplier in Tamil Nadu',
+      'Uniform manufacturer in Madurai & Tamil Nadu for 35+ years: custom corporate, school, hospital and industrial uniforms in bulk with reliable delivery.',
+    ogTitle: 'Uniform Manufacturer in Madurai, Tamil Nadu',
     keywords:
       'uniform manufacturer tamil nadu, school uniform supplier madurai, corporate uniform madurai',
   },
 
   '/about-us': {
-    title: 'About North West | 30+ Years of Textile Excellence in Madurai',
+    title: 'About North West | 35+ Years of Textile Excellence in Madurai',
     description:
-      'Founded in Madurai in 1993 by Akbar Omar, North West is a family-run textile and uniform specialist trusted by institutions and businesses across Tamil Nadu.',
+      'Founded in Madurai in 1990 by Akbar Omar, North West is a family-run textile and uniform specialist trusted by institutions and businesses across Tamil Nadu.',
     ogTitle: 'About North West',
-    keywords: 'textile company madurai, uniform supplier since 1993, north west madurai',
+    keywords: 'textile company madurai, uniform supplier since 1990, north west madurai',
   },
 
   '/gallery': {

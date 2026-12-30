@@ -22,8 +22,8 @@ const Home = () => {
       <ClientsSection /> {/* This component has id="clients" internally */}
       <AboutSection /> {/* This component has id="about" internally */}
       <TestimonialsSection /> {/* This component has id="testimonials" internally */}
-      <FaqSection faqs={HOME_FAQ} />
       <ContactSection /> {/* This component has id="contact" internally */}
+      {/* FAQ sits last, matching the service pages. */}
       <FaqSection faqs={HOME_FAQ} />
     </>
   );

@@ -45,7 +45,7 @@ export const localBusiness = () => ({
     name: area,
   })),
   brand: BRANDS.map((brand) => ({ '@type': 'Brand', name: brand })),
-  sameAs: SITE.sameAs,
+  ...(SITE.sameAs.length ? { sameAs: SITE.sameAs } : {}),
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Suits, Tailoring and Uniforms',
@@ -91,14 +91,6 @@ export const webSite = () => ({
   url: SITE.url,
   inLanguage: 'en-IN',
   publisher: { '@id': `${SITE.url}/#organization` },
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: `${SITE.url}/?s={search_term_string}`,
-    },
-    'query-input': 'required name=search_term_string',
-  },
 });
 
 export const breadcrumb = (items) => ({
