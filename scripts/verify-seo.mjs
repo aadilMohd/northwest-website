@@ -77,10 +77,12 @@ for (const route of ROUTES) {
   check(jsonLdBlocks.length === seo.jsonLd.length, `${label}: ${seo.jsonLd.length} JSON-LD blocks present`);
 
   let parsed = 0;
+  const parsedBlocks = [];
   for (const [, raw] of jsonLdBlocks) {
     try {
       const data = JSON.parse(raw.replace(/\\u003c/g, '<'));
       check(Boolean(data['@context']), `${label}: JSON-LD parses and has @context`);
+      parsedBlocks.push(data);
       parsed++;
     } catch (error) {
       failures.push(`${label}: JSON-LD failed to parse — ${error.message}`);
@@ -108,6 +110,20 @@ for (const route of ROUTES) {
   check(!/SearchAction/.test(jsonLdText), `${label}: no fake SearchAction in WebSite schema`);
   check(/"foundingDate":"1990"/.test(jsonLdText), `${label}: founding year is 1990`);
   check(!/1993/.test(html), `${label}: no stale founding year (1993)`);
+
+  const business = parsedBlocks.find((d) => {
+    const type = d['@type'];
+    return Array.isArray(type) ? type.includes('LocalBusiness') : type === 'LocalBusiness';
+  });
+  const hours = business?.openingHoursSpecification || [];
+  const allDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const hoursOk =
+    hours.length === 1 &&
+    Array.isArray(hours[0].dayOfWeek) &&
+    allDays.every((day) => hours[0].dayOfWeek.includes(day)) &&
+    hours[0].opens === '10:30' &&
+    hours[0].closes === '21:00';
+  check(hoursOk, `${label}: opening hours 10:30–21:00 all 7 days`);
 
   // --- content -------------------------------------------------------------
   const body = html.slice(html.indexOf('<div id="root">'));

@@ -60,7 +60,7 @@ hydrates.
 - [x] Internal links from nav, footer and category cards to the service pages
 - [x] 404 page served as a real HTTP 404 document (`dist/404.html`, noindex)
 - [x] Vercel routing pinned: Vite preset + real 404s, slashless URLs, `www` → apex 308
-- [x] Confirmed NAP + founding year (1990); no placeholder `sameAs` or fake `SearchAction`
+- [x] Confirmed NAP, hours (10:30–21:00 daily) + founding year (1990); no placeholder `sameAs` or fake `SearchAction`
 - [x] Images optimised (42 MB → 2.3 MB), route-level code splitting, web-vitals
 
 ### Deployment notes (Vercel)
@@ -92,11 +92,12 @@ hydrates.
 
 ### Still to do (needs the business, not the code)
 
-1. **Correct old directory citations** — NAP and founding year are confirmed and
-   live only in `src/seo/site.js` (phone `+91 452 4524259`, email
-   `mdthahir@ymail.com`, founded 1990). Justdial, IndiaMART, AskLaila, Yellow
-   Pages and Infoisinfo still show "Northwest Select", `0452 2624259` and
-   "Uniforms: No" — claim and correct them to match this NAP.
+1. **Correct old directory citations** — NAP, hours and founding year are
+   confirmed and live only in `src/seo/site.js` (phone `+91 452 4524259`, email
+   `mdthahir@ymail.com`, open 10:30–21:00 daily, founded 1990). Justdial,
+   IndiaMART, AskLaila, Yellow Pages and Infoisinfo still show "Northwest
+   Select", `0452 2624259` and "Uniforms: No" — claim and correct them to match
+   this NAP.
 2. **Replace placeholder testimonials** in
    `src/components/TestimonialsSection.jsx` with real reviews — then enable
    `Review`/`AggregateRating` schema (deliberately not enabled yet: publishing
@@ -107,8 +108,9 @@ hydrates.
    submit `https://northwestmadurai.com/sitemap.xml`.
 5. **Google Business Profile** — claim the existing listing at 36/28 North
    Chitrai St (it appears on Maps as "Grasim", 3.7★, old phone
-   `+91 452 2624259`), rename it to **North West**, fix the phone/hours and
-   collect reviews. Add real Facebook/Instagram/Justdial profile URLs to
+   `+91 452 2624259`), rename it to **North West**, fix the phone and set the
+   confirmed hours (10:30–21:00 daily), then collect reviews. Add real
+   Facebook/Instagram/Justdial profile URLs to
    `SITE.sameAs` in `src/seo/site.js` once they exist (deliberately empty now).
 6. **GA4**: set `window.__GA_MEASUREMENT_ID__` before `reportWebVitals()` in
    `src/main.jsx` to start receiving `web_vital` events.

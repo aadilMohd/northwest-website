@@ -46,19 +46,21 @@ export const SITE = {
   mapUrl:
     'https://www.google.com/maps/search/?api=1&query=North+West+36%2F28+North+Chitrai+St+Madurai+Main+Madurai+Tamil+Nadu+625001',
 
-  /** Opening hours are shown as "Mon-Sat" — replace with exact hours if known. */
+  /** Confirmed: open 10:30–21:00, every day of the week. */
   openingHours: [
     {
       '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-      opens: '10:00',
+      dayOfWeek: [
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ],
+      opens: '10:30',
       closes: '21:00',
-    },
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: 'Sunday',
-      opens: '11:00',
-      closes: '18:00',
     },
   ],
 
