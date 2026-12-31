@@ -98,19 +98,25 @@ hydrates.
    IndiaMART, AskLaila, Yellow Pages and Infoisinfo still show "Northwest
    Select", `0452 2624259` and "Uniforms: No" — claim and correct them to match
    this NAP.
-2. **Replace placeholder testimonials** in
+2. **Keep the contact form's EmailJS Gmail service connected** — the form uses
+   EmailJS service `service_aebnk5w` (Gmail API). If sending fails with
+   `412 Gmail_API: Invalid grant. Please reconnect your Gmail account`, open
+   EmailJS → Email Services → that Gmail service → reconnect the Google account
+   that owns it. Until then the form shows the visitor a pre-filled `mailto:`
+   fallback to `mdthahir@ymail.com` plus the phone number.
+3. **Replace placeholder testimonials** in
    `src/components/TestimonialsSection.jsx` with real reviews — then enable
    `Review`/`AggregateRating` schema (deliberately not enabled yet: publishing
    reviews you do not have is a Google spam violation).
-3. **Replace "Client 3/4/5/6"** in `src/components/ClientsSection.jsx` with the
+4. **Replace "Client 3/4/5/6"** in `src/components/ClientsSection.jsx` with the
    real client names.
-4. **Google Search Console + Bing Webmaster Tools**: verify the domain and
+5. **Google Search Console + Bing Webmaster Tools**: verify the domain and
    submit `https://northwestmadurai.com/sitemap.xml`.
-5. **Google Business Profile** — claim the existing listing at 36/28 North
+6. **Google Business Profile** — claim the existing listing at 36/28 North
    Chitrai St (it appears on Maps as "Grasim", 3.7★, old phone
    `+91 452 2624259`), rename it to **North West**, fix the phone and set the
    confirmed hours (10:30–21:00 daily), then collect reviews. Add real
    Facebook/Instagram/Justdial profile URLs to
    `SITE.sameAs` in `src/seo/site.js` once they exist (deliberately empty now).
-6. **GA4**: set `window.__GA_MEASUREMENT_ID__` before `reportWebVitals()` in
+7. **GA4**: set `window.__GA_MEASUREMENT_ID__` before `reportWebVitals()` in
    `src/main.jsx` to start receiving `web_vital` events.

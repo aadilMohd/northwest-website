@@ -14,7 +14,15 @@ const ContactSection = () => {
   
   const [formErrors, setFormErrors] = useState({});
   const [formSuccess, setFormSuccess] = useState(false);
+  const [formError, setFormError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Pre-filled fallback so a visitor can still reach us if EmailJS fails.
+  const mailtoHref = `mailto:${SITE.email}?subject=${encodeURIComponent(
+    formData.subject || 'Website enquiry from northwestmadurai.com'
+  )}&body=${encodeURIComponent(
+    `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\n\n${formData.message}`
+  )}`;
   
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -64,9 +72,11 @@ const ContactSection = () => {
     }
     
     // Form is valid, send the email
+    setFormError(false);
     setIsSubmitting(true);
     
-    // Replace these with your actual EmailJS service ID, template ID, and user ID
+    // EmailJS IDs — if sending fails with "Gmail_API: Invalid grant", reconnect
+    // the Gmail service in the EmailJS dashboard (see README).
     const serviceId = 'service_aebnk5w';
     const templateId = 'template_l2gdc4q';
     const userId = 'mYA6pXmtwmwfq9Zv8';
@@ -99,9 +109,9 @@ const ContactSection = () => {
         }, 5000);
       })
       .catch((err) => {
-        console.log('FAILED...', err);
+        console.error('Contact form send failed:', err);
         setIsSubmitting(false);
-        alert('Failed to send message. Please try again later.');
+        setFormError(true);
       });
   };
   
@@ -126,6 +136,15 @@ const ContactSection = () => {
             </div>
           ) : (
             <form ref={form} onSubmit={handleSubmit} noValidate>
+              {formError && (
+                <div className="form-error" role="alert">
+                  <p>
+                    Sorry — your message could not be sent right now. Please{' '}
+                    <a href={mailtoHref}>email it to {SITE.email}</a> or call{' '}
+                    <a href={`tel:${SITE.telephone}`}>{SITE.telephoneDisplay}</a>.
+                  </p>
+                </div>
+              )}
               <div className="form-grid">
                 <div className="form-group">
                   <label className="form-label" htmlFor="name">Your Name*</label>

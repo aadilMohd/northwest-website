@@ -895,6 +895,23 @@ button {
   margin-top: 0.5rem;
 }
 
+.form-error {
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #fca5a5;
+  border-radius: 3px;
+  background-color: #fef2f2;
+  color: #991b1b;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.form-error a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
