@@ -90,6 +90,16 @@ hydrates.
   `index.html` for slash-less URLs and 200s for unknown paths. Use `npm run verify`
   as the authoritative check on the built output.
 
+### Contact form
+
+`src/components/ContactSection.jsx` sends each enquiry through EmailJS
+(service `service_aebnk5w`, template `template_l2gdc4q`) to both
+`mdthahir@ymail.com` and `mohammedaadil580@gmail.com` — one send per recipient
+so neither depends on comma-separated address parsing. The EmailJS template's
+**To Email** field must be `{{to_email}}`. If EmailJS responds
+`412 Gmail_API: Invalid grant. Please reconnect your Gmail account`, reconnect
+the Gmail service in the EmailJS dashboard.
+
 ### Still to do (needs the business, not the code)
 
 1. **Correct old directory citations** — NAP, hours and founding year are

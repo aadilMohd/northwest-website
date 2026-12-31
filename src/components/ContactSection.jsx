@@ -2,6 +2,9 @@ import React, { useState, useRef } from 'react';
 import emailjs from '@emailjs/browser';
 import { SITE } from '../seo/site';
 
+// Every enquiry is sent to the business and the web manager.
+const CONTACT_RECIPIENTS = ['mdthahir@ymail.com', 'mohammedaadil580@gmail.com'];
+
 const ContactSection = () => {
   const form = useRef();
   const [formData, setFormData] = useState({
@@ -66,13 +69,12 @@ const ContactSection = () => {
     // Form is valid, send the email
     setIsSubmitting(true);
     
-    // Replace these with your actual EmailJS service ID, template ID, and user ID
+    // EmailJS IDs (service, template, public key).
     const serviceId = 'service_aebnk5w';
     const templateId = 'template_l2gdc4q';
     const userId = 'mYA6pXmtwmwfq9Zv8';
     
     const templateParams = {
-      to_email: 'mdthahir@ymail.com',
       from_name: formData.name,
       from_email: formData.email,
       phone: formData.phone,
@@ -80,9 +82,15 @@ const ContactSection = () => {
       message: formData.message
     };
     
-    emailjs.send(serviceId, templateId, templateParams, userId)
-      .then((response) => {
-        console.log('SUCCESS!', response.status, response.text);
+    // One send per recipient so both the business and the web manager receive
+    // every enquiry. The EmailJS template's "To Email" field must be {{to_email}}.
+    Promise.all(
+      CONTACT_RECIPIENTS.map((to_email) =>
+        emailjs.send(serviceId, templateId, { ...templateParams, to_email }, userId)
+      )
+    )
+      .then(() => {
+        console.log('SUCCESS! Contact enquiry sent to', CONTACT_RECIPIENTS.join(', '));
         setIsSubmitting(false);
         setFormSuccess(true);
         setFormData({
